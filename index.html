@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIKEN Advisors · Dashboard de inversión</title>
+<meta name="description" content="Explora todos los activos de Trade Republic y organiza tu cartera. Dashboard de inversión.">
+<link rel="icon" type="image/x-icon" href="/aiken-logo.ico">
+<link rel="shortcut icon" href="/aiken-logo.ico">
+<link rel="icon" type="image/png" href="/aiken-logo.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1B2A4A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+<script src="/vendor/chart.umd.js"></script>
+<link rel="stylesheet" href="/styles.css?v=39">
+</head>
+<body>
+<div class="aurora"></div><div class="mesh"></div><div class="vignette"></div><div class="grain"></div>
+
+<main class="main">
+  <div class="topbar">
+    <div class="brandtop aiken-brand">
+      <img class="aiken-logo" src="/aiken-logo.png" alt="AIKEN Advisors">
+      <div class="aiken-name"><span class="aiken-name__main">AIKEN</span><span class="aiken-name__sub">Advisors</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="curtoggle" id="curToggle" title="Mostrar todas las cifras en euros o dólares"><button class="ct" data-cur="EUR">€</button><button class="ct" data-cur="USD">$</button></div>
+      <button class="btn btn-ghost btn-sm" id="redoTest" style="display:none">Rehacer test</button>
+      <button class="btn btn-ghost btn-sm" id="dataBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/></svg>Mis datos</button>
+    </div>
+  </div>
+
+  <nav class="topnav">
+    <div class="tab active" data-screen="s-portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18M7 14l4-4 3 3 5-6" stroke-linecap="round" stroke-linejoin="round"/></svg>Mi portfolio</div>
+    <div class="tab" data-screen="s-explorar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg>Explorar activos</div>
+    <div class="tab" data-screen="s-test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round"/></svg>Test de perfil</div>
+  </nav>
+
+  <!-- EXPLORAR -->
+  <section class="screen" id="s-explorar">
+    <div id="exploreList">
+      <div class="head"><h1>Explorar <em>activos</em></h1><p>Los <b id="catCount">22.950</b> activos disponibles en Trade Republic, ordenados por popularidad. Pulsa cualquiera para ver su ficha.</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+        <input class="inp" id="searchInp" style="max-width:300px" placeholder="Buscar por nombre o ISIN…">
+        <div class="filters" id="exFilters">
+          <div class="apill active" data-f="all">Todos</div>
+          <div class="apill" data-f="Acciones">Acciones</div>
+          <div class="apill" data-f="ETFs">ETFs</div>
+          <div class="apill" data-f="Cripto">Cripto</div>
+          <div class="apill" data-f="Derivados">Derivados</div>
+          <div class="apill" data-f="cash">Cuenta remunerada</div>
+        </div>
+      </div>
+      <div class="subfilters" id="exSub" style="display:none"></div>
+      <div class="grid g4" id="catalogGrid"></div>
+      <div class="loadmore" id="loadMore" style="display:none">Cargando…</div>
+    </div>
+    <div id="exploreDetail" style="display:none">
+      <div class="backbtn" id="backToList"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg> Volver al mercado</div>
+      <div id="reportBody"></div>
+      <div id="reportCalc" style="margin-top:16px"></div>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section class="screen active" id="s-portfolio">
+    <div class="head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <div><h1>Mi <em>portfolio</em></h1><p>Tus posiciones y su rendimiento, con precios y datos de mercado reales.</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="aiBtn" style="background:linear-gradient(135deg,#8b5cf6,#d946ef);color:#fff;border:none;box-shadow:0 10px 24px -12px rgba(168,85,247,.7)"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.6 4.3 4.3 1.6-4.3 1.6L12 14.3l-1.6-4.3L6.1 8.4l4.3-1.6L12 2.5zM18 13l.9 2.4 2.4.9-2.4.9L18 19.6l-.9-2.4-2.4-.9 2.4-.9.9-2.4zM6 13.5l.8 2.1 2.1.8-2.1.8L6 19.3l-.8-2.1-2.1-.8 2.1-.8.8-2.1z"/></svg>Analiza con IA</button>
+        <button class="btn btn-ghost" data-screen="s-explorar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3" stroke-linecap="round"/></svg>Buscar activos</button>
+      </div>
+    </div>
+    <div id="profileBanner" style="margin-bottom:16px"></div>
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="kv"><span class="k" id="klblVal">Valor total</span><span class="v mono" id="kpiValue">—</span></div>
+      <div class="kv"><span class="k" id="klblInv">Invertido</span><span class="v mono" id="kpiInvested">—</span></div>
+      <div class="kv"><span class="k" id="klblPL">Ganancia / pérdida</span><span class="v mono" id="kpiPL">—</span></div>
+      <div class="kv"><span class="k" id="klblAnn">Rentab. anualizada</span><span class="v mono" id="kpiAnn">—</span></div>
+    </div>
+    <div class="card" style="margin-bottom:16px"><div class="card-title"><div class="h3tip"><h3>Tu cartera: actual vs. ideal</h3><span data-tip="cmp"></span></div><button class="method-link" data-method>Cómo se calcula ↗</button></div><div id="cmpBody"></div></div>
+    <div class="card" style="margin-bottom:16px"><div class="card-title"><div class="h3tip"><h3>Evolución del patrimonio</h3><span data-tip="patrimonio"></span></div><span class="sub">histórico real · desde tu primera compra</span></div><div style="height:240px"><canvas id="pfBalance"></canvas></div></div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title" style="flex-wrap:wrap;gap:12px"><div><h3>Posiciones</h3><div class="sub" id="recInfo" style="margin-top:3px"></div></div></div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Activo</th><th>Unidades</th><th>P. medio</th><th>Actual</th><th>Valor</th><th>P/L</th><th>Mi plan</th><th></th></tr></thead><tbody id="pfRows"></tbody></table></div>
+      <button class="btn btn-ghost btn-sm" data-screen="s-explorar" style="margin-top:14px">+ Añadir otra compra</button>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title"><div class="h3tip"><h3>Potencial retorno a futuro</h3><span data-tip="pot"></span></div></div>
+      <div id="potBody"><div class="muted" style="font-size:13px">Calculando…</div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title"><div class="h3tip"><h3>Riesgo histórico</h3><span data-tip="risk"></span></div></div>
+      <div id="riskBody"><div class="muted" style="font-size:13px">Calculando…</div></div>
+    </div>
+    <div id="pfCalc"></div>
+  </section>
+
+  <!-- TEST DE PERFIL (pantalla) -->
+  <section class="screen" id="s-test">
+    <div class="head"><h1>Test de <em>perfil</em></h1><p>15 preguntas para calcular tu perfil de inversor y tu cartera ideal, siguiendo el enfoque de idoneidad de MiFID/ESMA (capacidad, tolerancia, conocimiento y objetivo).</p></div>
+    <div class="card"><div class="quizprog"><div class="quizprog-bar"><div id="quizFill"></div></div><span id="quizCount">0 / 15 respondidas</span></div><div id="quiz"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-method>Cómo se calcula tu cartera</button><div style="display:flex;align-items:center;gap:14px"><span id="quizMsg" class="muted" style="font-size:12.5px"></span><button class="btn btn-primary" id="calcProfile">Ver mi cartera ideal →</button></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== Footer (AIKEN Advisors + aviso legal) ===== -->
+<footer class="site-footer">
+  <div class="footer__inner">
+    <a class="footer__logo" href="#">
+      <img src="/aiken-logo.png" alt="AIKEN Advisors" />
+    </a>
+    <p class="footer__credit">© <span id="year">2026</span> AIKEN Advisors · Dashboard de inversión. No es asesoramiento financiero.</p>
+    <div class="footer__legal">
+      <p>Invertir conlleva riesgos. El valor de las inversiones y el rendimiento obtenido de las mismas puede experimentar significativas variaciones al alza y a la baja, <b>pudiendo perderse la totalidad del importe invertido</b>, y la rentabilidad histórica no es un indicador fiable de la rentabilidad futura. Cada producto lleva asociado un indicador de riesgo: este número es indicativo del riesgo del producto, siendo 1/6 indicativo del menor riesgo y 6/6 del mayor riesgo.</p>
+      <p>Las criptomonedas son instrumentos financieros altamente especulativos y cada cliente debe ser consciente de que asume un riesgo importante, <b>hasta el riesgo de pérdida total</b>; suelen ser muy volátiles y se negocian las 24 horas del día y sin interrupción, por lo que se trata de una especulación sobre la evolución de su precio. Las criptomonedas no están cubiertas por mecanismos de protección al cliente como el Fondo de Garantía de Depósitos o el Fondo de Garantía de Inversores.</p>
+      <p>Los productos derivados —como knock-outs, warrants y certificados— son instrumentos complejos y conllevan un <b>alto riesgo de perder dinero rápidamente</b>; esta herramienta solo muestra sus subyacentes con fines informativos. El efectivo de la cuenta remunerada sí está cubierto por el sistema de garantía de depósitos del banco asociado hasta 100.000 € por titular, con un tipo de interés variable.</p>
+      <p>«Invierte con Claude» es una herramienta independiente y educativa, <b>no afiliada a Trade Republic</b> ni respaldada por ella. Nada de lo que muestra —precios, datos de mercado, perfiles, carteras ideales, proyecciones o cálculos— <b>constituye asesoramiento financiero, fiscal o de inversión</b>, ni una recomendación de compra o venta de ningún activo; las proyecciones son estimaciones basadas en datos históricos y supuestos, no garantías. Sus datos proceden de fuentes públicas de terceros que pueden contener errores o retrasos. Antes de invertir, valora tu situación personal y <b>consulta con un asesor financiero cualificado</b>.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- MODALES -->
+<div class="modal-bg" id="buyModal"><div class="modal">
+  <div class="card-title"><h3 id="buyTitle">Comprar</h3><button class="btn btn-ghost btn-sm" id="closeBuy">Cerrar</button></div>
+  <p class="muted" id="buyHint" style="font-size:12.5px;margin-bottom:14px"></p>
+  <label class="lbl" id="buyAmtLbl">Importe a invertir (€)</label><input class="inp" id="buyAmt" type="number" value="200" style="margin-bottom:12px">
+  <div id="fundRow" style="margin-bottom:14px">
+    <label class="lbl">¿De dónde sale el dinero?</label>
+    <div class="seg" id="fundSel"><button type="button" class="segb on" data-fund="external"><b>Nuevo ingreso</b><small>desde fuera</small></button><button type="button" class="segb" data-fund="cash"><b>Mi cuenta remunerada</b><small id="fundCashSub">—</small></button></div>
+    <p class="muted" id="fundHint" style="font-size:11.5px;margin-top:7px"></p>
+  </div>
+  <div class="grid g2" style="margin-bottom:14px" id="buyPriceRow"><div><label class="lbl">Precio</label><input class="inp" id="buyPrice"></div><div><label class="lbl">Fecha</label><input class="inp" id="buyDate" type="date"></div></div>
+  <label style="display:flex;align-items:center;gap:9px;font-size:13.5px;cursor:pointer;margin-bottom:12px"><input type="checkbox" id="buyRec"> <span id="buyRecLbl">Hacer que sea una compra recurrente</span></label>
+  <div id="buyRecCfg" style="margin-bottom:18px">
+    <label class="lbl">Frecuencia</label>
+    <div class="seg seg-grid" id="buyFreq"><button type="button" class="segb" data-freq="weekly">Semanal</button><button type="button" class="segb" data-freq="biweekly">Cada 15 días</button><button type="button" class="segb on" data-freq="monthly">Mensual</button><button type="button" class="segb" data-freq="quarterly">Cada 3 meses</button></div>
+    <div id="buySchedRow" style="margin-top:12px">
+      <label class="lbl">¿Cuándo se hacen las compras?</label>
+      <div class="seg" id="buySched"><button type="button" class="segb on" data-sched="early"><b>A principios de mes</b><small id="buySub_early">—</small></button><button type="button" class="segb" data-sched="mid"><b>A mediados de mes</b><small id="buySub_mid">—</small></button></div>
+    </div>
+    <p class="muted" id="buyRecHint" style="font-size:11.5px;margin-top:8px"></p>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-ghost btn-sm" id="buyCancel">Cancelar</button><button class="btn btn-primary btn-sm" id="buyOk">Confirmar compra</button></div>
+</div></div>
+
+<div class="modal-bg" id="sellModal"><div class="modal">
+  <div class="card-title"><h3 id="sellTitle">Vender</h3><button class="btn btn-ghost btn-sm" id="closeSell">Cerrar</button></div>
+  <p class="muted" id="sellHint" style="font-size:12.5px;margin-bottom:14px"></p>
+  <label class="lbl" id="sellAmtLbl">Importe a vender (€)</label><input class="inp" id="sellAmt" type="number" value="100" style="margin-bottom:10px">
+  <label style="display:flex;align-items:center;gap:9px;font-size:13.5px;cursor:pointer;margin-bottom:14px"><input type="checkbox" id="sellAllChk"> Vender toda la posición</label>
+  <div id="sellFundRow" style="margin-bottom:14px">
+    <label class="lbl">¿Dónde va el dinero?</label>
+    <div class="seg" id="sellFundSel"><button type="button" class="segb on" data-fund="external"><b>Retirar fuera</b><small>a tu banco</small></button><button type="button" class="segb" data-fund="cash"><b>Mi cuenta remunerada</b><small id="sellFundCashSub">ingresar saldo</small></button></div>
+    <p class="muted" id="sellFundHint" style="font-size:11.5px;margin-top:7px"></p>
+  </div>
+  <div class="grid g2" style="margin-bottom:16px" id="sellPriceRow"><div><label class="lbl">Precio de venta</label><input class="inp" id="sellPrice"></div><div><label class="lbl">Fecha</label><input class="inp" id="sellDate" type="date"></div></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-ghost btn-sm" id="sellCancel">Cancelar</button><button class="btn btn-primary btn-sm" id="sellOk">Confirmar venta</button></div>
+</div></div>
+
+<div class="modal-bg" id="recModal"><div class="modal">
+  <div class="card-title"><h3 id="recTitle">Plan de compra</h3><button class="btn btn-ghost btn-sm" id="closeRec">Cerrar</button></div>
+  <p class="muted" id="recHint" style="font-size:12.5px;margin-bottom:14px">Compra este activo automáticamente cada cierto tiempo. Las compras se registran solas al abrir tu portfolio, al precio de la fecha en que tocaba.</p>
+  <label style="display:flex;align-items:center;gap:9px;font-size:13.5px;cursor:pointer;margin-bottom:16px"><input type="checkbox" id="recOn"> Activar plan de compra automática</label>
+  <div id="recCfg">
+    <label class="lbl">Frecuencia</label>
+    <div class="seg seg-grid" id="recFreq" style="margin-bottom:14px"><button type="button" class="segb" data-freq="weekly">Semanal</button><button type="button" class="segb" data-freq="biweekly">Cada 15 días</button><button type="button" class="segb on" data-freq="monthly">Mensual</button><button type="button" class="segb" data-freq="quarterly">Cada 3 meses</button></div>
+    <div id="recSchedRow" style="margin-bottom:14px">
+      <label class="lbl">¿Cuándo se hacen las compras?</label>
+      <div class="seg" id="recSched"><button type="button" class="segb on" data-sched="early"><b>A principios de mes</b><small id="recSub_early">—</small></button><button type="button" class="segb" data-sched="mid"><b>A mediados de mes</b><small id="recSub_mid">—</small></button></div>
+    </div>
+    <label class="lbl">¿Desde cuándo tienes este plan?</label>
+    <input class="inp" id="recStart" type="date" style="margin-bottom:6px">
+    <p class="muted" style="font-size:11.5px;margin-bottom:14px">El plan nunca compra el día en que se crea: la primera compra llega en la siguiente fecha programada. Si lo empezaste hace tiempo, las compras que ya tocaban se registran solas al precio de cada fecha.</p>
+    <label class="lbl">Importe por compra (€)</label><input class="inp" id="recAmt" type="number" value="100" style="margin-bottom:14px">
+    <label class="lbl">¿De dónde sale el dinero?</label>
+    <div class="seg" id="recFundSel" style="margin-bottom:6px"><button type="button" class="segb on" data-fund="external"><b>Nuevo ingreso</b><small>desde fuera</small></button><button type="button" class="segb" data-fund="cash"><b>Mi cuenta remunerada</b><small id="recFundCashSub">—</small></button></div>
+    <p class="muted" id="recFundHint" style="font-size:11.5px;margin-bottom:6px"></p>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px"><button class="btn btn-ghost btn-sm" id="recCancel">Cancelar</button><button class="btn btn-primary btn-sm" id="recOk">Guardar plan</button></div>
+</div></div>
+
+<div class="modal-bg" id="dataModal"><div class="modal">
+  <div class="card-title"><h3>Mis datos</h3></div>
+  <p class="muted" style="font-size:13.5px">No hace falta crear cuenta: tu perfil y tu cartera se guardan en este navegador. Para llevarlos a otro equipo, expórtalos a un archivo e impórtalo allí.</p>
+  <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px">
+    <button class="btn btn-primary" id="expBtn" style="justify-content:center">Exportar mi cartera</button>
+    <button class="btn btn-ghost" id="impBtn" style="justify-content:center">Importar desde archivo</button>
+    <input type="file" id="impFile" accept="application/json,.json" style="display:none">
+    <button class="btn btn-ghost" id="resetBtn" style="justify-content:center;color:var(--down);margin-top:6px">Empezar de cero (borrar todo)</button>
+  </div>
+  <div id="dataMsg" style="font-size:12.5px;margin-top:12px;min-height:16px;font-weight:600"></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn btn-ghost btn-sm" id="closeData">Cerrar</button></div>
+</div></div>
+
+<!-- Metodología detallada (cómo se calcula la cartera ideal) -->
+<div class="modal-bg" id="methodModal"><div class="modal lg">
+  <div class="card-title" style="position:sticky;top:0;background:#0d0e11;z-index:2"><h3>Cómo calculamos tu cartera ideal</h3><button class="btn btn-ghost btn-sm" id="closeMethod">Cerrar</button></div>
+  <div id="methodBody"></div>
+</div></div>
+
+<!-- Analiza tu portfolio con IA: genera un informe completo + prompt para cualquier chatbot -->
+<div class="modal-bg" id="aiModal"><div class="modal lg">
+  <div class="card-title" style="position:sticky;top:0;background:#0d0e11;z-index:2"><h3>Analiza tu portfolio con IA</h3><button class="btn btn-ghost btn-sm" id="closeAI">Cerrar</button></div>
+  <div id="aiBody"></div>
+</div></div>
+
+
+<div id="toast"></div>
+<script src="/app.js?v=53"></script>
+</body>
+</html>

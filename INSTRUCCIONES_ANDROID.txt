@@ -1,0 +1,41 @@
+AIKEN ADVISORS - Demo para presentar desde un celular Android
+================================================================
+
+QUE NECESITAS
+- 1 PC (Windows) con Node.js instalado (gratis: https://nodejs.org -> version LTS)
+- 1 celular Android conectado a la MISMA red WiFi que ese PC
+
+PASO 1 - Preparar el PC
+1. Descomprimir esta carpeta completa en el PC (Escritorio, por ejemplo).
+2. Doble click en "start.bat".
+   - Si Windows pregunta por el "Firewall de Windows", elegir
+     "Permitir acceso" (necesario para que el celular pueda conectarse).
+   - Se abrira el dashboard en el PC en http://localhost:5500
+
+PASO 2 - Obtener la IP del PC
+1. En el PC, abrir el simbolo del sistema (cmd).
+2. Escribir: ipconfig
+3. Buscar "Direccion IPv4" (algo como 192.168.1.XX) y anotarla.
+
+PASO 3 - Abrir la demo en el celular
+1. En el celular Android, abrir Chrome.
+2. Escribir en la barra de direcciones:
+   http://TU_IP_DEL_PC:5500
+   (ejemplo: http://192.168.1.45:5500)
+3. La demo carga igual que en el PC, con datos reales en vivo.
+
+PASO 4 - Dejarla como una "app" en el celular (opcional, recomendado)
+1. En Chrome, tocar el menu (los 3 puntos, arriba a la derecha).
+2. Tocar "Agregar a pantalla de inicio" (o "Instalar app" si aparece).
+3. Confirmar el nombre "AIKEN Advisors" y aceptar.
+4. Aparece un icono de AIKEN en el celular. Al tocarlo, abre la demo
+   en pantalla completa, como una app real, ideal para presentar.
+
+NOTAS
+- El PC debe quedar encendido y con "start.bat" corriendo durante
+  toda la presentacion (es el que provee los datos en vivo).
+- Para cerrar la demo: cerrar la ventana negra (consola) o doble
+  click en "stop.bat".
+- Si el celular no conecta, verificar que ambos dispositivos esten
+  en la misma red WiFi (no datos moviles) y que el Firewall del PC
+  permita Node.js en redes privadas.

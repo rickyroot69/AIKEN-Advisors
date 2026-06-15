@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Favicon = el chip del logo: rectángulo redondeado dorado (gradiente de marca accent->warm)
+       con el asterisco de Claude en tinta oscura, igual que la cabecera. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d8c9a3"/>
+      <stop offset="1" stop-color="#c89b6c"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="url(#g)"/>
+  <g fill="#1c130a" transform="translate(50 50) scale(0.6)">
+    <ellipse rx="5.5" ry="46"/>
+    <ellipse rx="5.5" ry="46" transform="rotate(45)"/>
+    <ellipse rx="5.5" ry="46" transform="rotate(90)"/>
+    <ellipse rx="5.5" ry="46" transform="rotate(135)"/>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+AIKEN ADVISORS - Demo Dashboard de Inversion
+==============================================
+
+REQUISITO: Node.js instalado (descargar gratis en https://nodejs.org -> version LTS).
+
+COMO ABRIR LA DEMO:
+1. Descomprimir esta carpeta en cualquier lugar.
+2. Doble click en "start.bat".
+3. Se abre el navegador automaticamente en http://localhost:5500
+
+Si el navegador no abre solo, entrar manualmente a:
+http://localhost:5500
+
+Para cerrar la demo: cerrar la ventana negra (consola) que se abrio.
+
+La demo incluye datos reales en vivo (cotizaciones, explorador de
+activos, tipos de cambio) via conexion a internet.
